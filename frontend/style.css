@@ -89,3 +89,16 @@ nav {border-inline-end:1px dashed var(--line);}
 .plot-point.protected {border:2px dashed oklch(26% .058 51);}
 .plot-point[aria-pressed=true] {outline:2px solid var(--ink);outline-offset:-3px;}
 @media(max-width:720px){.shell {grid-template-columns:1fr;} nav {border-inline-end:0;} }
+
+.sight-layout { display: grid; gap: 1.25rem; }
+.retest-board { border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-radius: 14px; padding: 1rem; background: color-mix(in srgb, var(--panel, #fff) 86%, transparent); }
+.retest-head h2 { margin-bottom: .25rem; }
+.retest-head p { color: var(--soft); font-size: .92rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 1rem; }
+.chip { display: grid; gap: .15rem; min-width: 7rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.chip span { font-size: .75rem; color: var(--soft); }
+.chip strong { font-size: 1.02rem; }
+.chip.ok { border-color: oklch(70% .12 150); }
+.chip.warn { border-color: oklch(72% .16 55); }
+.retest-ranking td:nth-child(3) { font-weight: 800; text-align: center; }
+.muted { color: var(--soft); font-size: .88rem; }

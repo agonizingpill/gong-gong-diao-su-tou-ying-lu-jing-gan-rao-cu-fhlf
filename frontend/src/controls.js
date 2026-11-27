@@ -10,8 +10,8 @@ function input(field) {
     el('option',{value:'false', selected:fallback(field) === false ? '' : undefined},'否'));
   if (field.kind === 'json') return el('textarea', {name:field.name, required:''}, JSON.stringify(fallback(field), null, 2));
   const numeric = ['int','float'].includes(field.kind);
-  return el('input',{name:field.name, required:'', type:numeric ? 'number' : 'text',
-    step:field.kind === 'float' ? 'any' : undefined, value:fallback(field) ?? ''});
+  return el('input',{name:field.name, required:field.required === false ? undefined : '', type:numeric ? 'number' : 'text',
+    min: field.min, max: field.max, step:field.step ?? (field.kind === 'float' ? 'any' : undefined), value:fallback(field) ?? ''});
 }
 function parse(form, fields) {
   const data = new FormData(form);
@@ -44,7 +44,8 @@ export function actionForm(action, refresh) {
         if (result.status === 'rejected') throw new Error(result.detail);
         notice.textContent = '任务 ' + data.token + ' · ' + display(result.result);
       } else {
-        notice.textContent = action.success + ' · ' + display(data.code ?? data.status);
+        const resultCode = data.order?.code ?? data.code ?? data.status ?? data.batch?.code;
+        notice.textContent = action.success + ' · ' + display(resultCode);
       }
       notice.classList.add('ok');
       await refresh();

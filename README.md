@@ -10,6 +10,7 @@
 - 遮挡观测格 `sight_cells`，字段为 `band`（投影带）、`x`（列坐标）、`y`（行坐标）、`shade`（遮挡面积比）、`spill`（串光面积比）、`owner`（当前责任灯组）、`protected`（雕塑保护观察位）。模型约束位于 `backend/domain/sight_cells_model.py`，规则位于 `sight_cells_service.py`。
 - 遮挡图谱 `shadow_plans`，字段为 `band`（投影带）、`revision`（底图版本）、`clusters`（簇数）、`layout`（簇及网格坐标）、`evidence`（谱聚类统计）、`token`（任务凭证）。模型约束位于 `backend/domain/shadow_plans_model.py`，规则位于 `shadow_plans_service.py`。
 - 观察位灯组责任 `light_handoffs`，字段为 `plan`（谱图）、`cell`（观察格）、`cluster`（关联簇）、`source`（交出灯组）、`target`（接收灯组）、`status`（移交状态）、`first_sign`（领班签署人）、`second_sign`（复核签署人）。模型约束位于 `backend/domain/light_handoffs_model.py`，规则位于 `light_handoffs_service.py`。
+- 今晚补测派单 `retest_batches` / `retest_orders`：领班在观测页填写灯组数、误差幅度和名额；系统逐格试算遮挡、串光分别上调/下调（每次只改一项读数），按与原分簇相比的同簇邻格关系变动次数排名。`retest_orders` 以 `(batch, cell)` 唯一约束保证同格只派一人，支持领单号/幂等键重试；补测入账后可交回，但已占名额不退还，重排期间状态为 `排序中` 并暂停领单。规则位于 `backend/domain/retest_orders_service.py`。
 
 ### 一天的业务操作
 
@@ -49,6 +50,7 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、PostgreSQL 1
 | 遮挡观测格 | `/sight_cells` /sight_cells/record-beam，/sight_cells/protect-station | `frontend/src/pages/sight_cells.js` |
 | 遮挡图谱 | `/shadow_plans` /shadow_plans/segment-bank，/shadow_plans/pin-map | `frontend/src/pages/shadow_plans.js` |
 | 观察位灯组责任 | `/light_handoffs` /light_handoffs/offer-station，/light_handoffs/check-station | `frontend/src/pages/light_handoffs.js` |
+| 补测试算与领单 | `/retest_board`，`/sight_cells/plan-retests`，`/sight_cells/claim-retest`，`/sight_cells/record-retest`，`/sight_cells/return-retest` | `frontend/src/pages/sight_cells.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 SpectralClustering。以四邻格构图，按遮挡率和串光率差的平方和设定指数权重。谱分组按格序重新编号，输出边切分数量、权重占比和底图哈希。
 
